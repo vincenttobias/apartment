@@ -1,0 +1,259 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Users - Admin{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <div>
+        <h1 class="page-title">Manage Users</h1>
+        <p class="page-subtitle">Admin user management</p>
+    </div>
+    <div class="admin-actions">
+        <a href="{{ url_for('admin_dashboard') }}" class="action-btn">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+</div>
+
+<div class="dashboard-container">
+    <div class="dashboard-sidebar">
+        <h3>Navigation</h3>
+        <ul class="sidebar-nav">
+            <li><a href="{{ url_for('admin_dashboard') }}">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+            </a></li>
+            <li><a href="{{ url_for('manage_inquiries') }}">
+                <i class="fas fa-inbox"></i> Inquiries
+            </a></li>
+            <li><a href="{{ url_for('manage_apartments') }}">
+                <i class="fas fa-home"></i> Apartments
+            </a></li>
+            <li><a href="{{ url_for('manage_users') }}" class="active">
+                <i class="fas fa-users"></i> Users
+            </a></li>
+        </ul>
+    </div>
+    
+    <div class="dashboard-main">
+        <div class="section-header">
+            <h2><i class="fas fa-users"></i> System Users</h2>
+        </div>
+        
+        {% if users %}
+        <div class="users-table-container">
+            <table class="users-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th>Last Login</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td>{{ user.id }}</td>
+                        <td>
+                            {{ user.username }}
+                            {% if user.id == session.user_id %}
+                                <span class="badge-you">(You)</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ user.email }}</td>
+                        <td>
+                            <span class="role-badge role-{{ user.role }}">
+                                {{ user.role }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if user.is_active %}
+                                <span class="status-badge active">Active</span>
+                            {% else %}
+                                <span class="status-badge inactive">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ user.created_at[:10] if user.created_at else 'N/A' }}</td>
+                        <td>
+                            {% if user.last_login %}
+                                {{ user.last_login[:10] }}
+                            {% else %}
+                                Never
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="no-data">
+            <i class="fas fa-users fa-3x"></i>
+            <h3>No users found</h3>
+            <p>Only admin accounts will appear here.</p>
+        </div>
+        {% endif %}
+        
+        <div class="user-info">
+            <h3><i class="fas fa-info-circle"></i> Information</h3>
+            <p>This system only has admin accounts. Regular users (prospective tenants) do not need accounts to browse listings or submit inquiries.</p>
+            <p>To add more admin users, use the database directly or contact the system administrator.</p>
+        </div>
+    </div>
+</div>
+
+<style>
+.dashboard-container {
+    display: grid;
+    grid-template-columns: 250px 1fr;
+    gap: 2rem;
+    margin-top: 2rem;
+}
+
+.dashboard-sidebar {
+    background: white;
+    border-radius: 8px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    height: fit-content;
+}
+
+.dashboard-sidebar h3 {
+    color: #2c3e50;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid #3498db;
+}
+
+.sidebar-nav {
+    list-style: none;
+}
+
+.sidebar-nav li {
+    margin-bottom: 0.5rem;
+}
+
+.sidebar-nav a {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    color: #555;
+    text-decoration: none;
+    border-radius: 4px;
+    transition: all 0.3s;
+}
+
+.sidebar-nav a:hover {
+    background-color: #f8f9fa;
+    color: #3498db;
+}
+
+.sidebar-nav a.active {
+    background-color: #3498db;
+    color: white;
+}
+
+.users-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1rem;
+}
+
+.users-table th,
+.users-table td {
+    padding: 1rem;
+    text-align: left;
+    border-bottom: 1px solid #eee;
+}
+
+.users-table th {
+    background-color: #f8f9fa;
+    font-weight: bold;
+    color: #2c3e50;
+}
+
+.users-table tr:hover {
+    background-color: #f8f9fa;
+}
+
+.role-badge {
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+
+.role-badge.role-admin {
+    background: #3498db;
+    color: white;
+}
+
+.role-badge.role-manager {
+    background: #2ecc71;
+    color: white;
+}
+
+.status-badge {
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+
+.status-badge.active {
+    background: #2ecc71;
+    color: white;
+}
+
+.status-badge.inactive {
+    background: #e74c3c;
+    color: white;
+}
+
+.badge-you {
+    background: #3498db;
+    color: white;
+    padding: 0.1rem 0.4rem;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    margin-left: 0.5rem;
+}
+
+.no-data {
+    text-align: center;
+    padding: 3rem;
+    color: #7f8c8d;
+}
+
+.no-data i {
+    margin-bottom: 1rem;
+    color: #bdc3c7;
+}
+
+.user-info {
+    margin-top: 2rem;
+    padding: 1.5rem;
+    background: #f8f9fa;
+    border-radius: 8px;
+    border-left: 4px solid #3498db;
+}
+
+.user-info h3 {
+    color: #2c3e50;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.user-info p {
+    color: #555;
+    margin-bottom: 0.5rem;
+    line-height: 1.6;
+}
+</style>
+{% endblock %}

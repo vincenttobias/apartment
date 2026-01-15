@@ -1,0 +1,512 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - City Apartments{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <div>
+        <h1 class="page-title">Admin Dashboard</h1>
+        <p class="page-subtitle">Welcome back, {{ session.get('username', 'Admin') }}!</p>
+    </div>
+    <div class="admin-actions">
+        <form action="{{ url_for('logout') }}" method="POST">
+            <button type="submit" class="action-btn danger">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="dashboard-container">
+    <!-- Left Sidebar -->
+    <div class="dashboard-sidebar">
+        <h3>Navigation</h3>
+        <ul class="sidebar-nav">
+            <li><a href="{{ url_for('admin_dashboard') }}" class="active">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+            </a></li>
+            <li><a href="{{ url_for('manage_inquiries') }}">
+                <i class="fas fa-inbox"></i> Inquiries
+            </a></li>
+            <li><a href="{{ url_for('manage_apartments') }}">
+                <i class="fas fa-home"></i> Apartments
+            </a></li>
+            <li><a href="{{ url_for('manage_users') }}">
+                <i class="fas fa-users"></i> Users
+            </a></li>
+            <li><a href="{{ url_for('index') }}" target="_blank">
+                <i class="fas fa-external-link-alt"></i> View Site
+            </a></li>
+        </ul>
+        
+        <!-- Quick Stats -->
+        <div class="sidebar-stats">
+            <h3>Quick Stats</h3>
+            <div class="stat-card">
+                <div class="stat-number">{{ stats.total_inquiries }}</div>
+                <div class="stat-label">Total Inquiries</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ stats.new_inquiries }}</div>
+                <div class="stat-label">New Inquiries</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ stats.total_apartments }}</div>
+                <div class="stat-label">Total Apartments</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ stats.available_apartments }}</div>
+                <div class="stat-label">Available</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="dashboard-main">
+        <!-- Recent Inquiries -->
+        <div class="dashboard-section">
+            <div class="section-header">
+                <h2><i class="fas fa-inbox"></i> Recent Inquiries</h2>
+                <a href="{{ url_for('manage_inquiries') }}" class="action-btn">
+                    View All <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+            
+            {% if inquiries %}
+            <div class="inquiries-list">
+                {% for inquiry in inquiries %}
+                <div class="inquiry-card">
+                    <div class="inquiry-header">
+                        <div class="inquiry-info">
+                            <h4>{{ inquiry.name }}</h4>
+                            <p class="inquiry-email">{{ inquiry.email }}</p>
+                            {% if inquiry.phone %}
+                                <p class="inquiry-phone">{{ inquiry.phone }}</p>
+                            {% endif %}
+                        </div>
+                        <div class="inquiry-meta">
+                            <span class="status-badge status-{{ inquiry.status }}">
+                                {{ inquiry.status }}
+                            </span>
+                            <span class="inquiry-date">{{ inquiry.submitted_at[:10] }}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="inquiry-body">
+                        <p class="inquiry-message">{{ inquiry.message[:150] }}...</p>
+                        {% if inquiry.apartment_title %}
+                            <p class="inquiry-apartment">
+                                <i class="fas fa-home"></i> {{ inquiry.apartment_title }}
+                            </p>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="inquiry-actions">
+                        <a href="mailto:{{ inquiry.email }}" class="action-btn small">
+                            <i class="fas fa-reply"></i> Reply
+                        </a>
+                        <form action="{{ url_for('update_inquiry_status_route', inquiry_id=inquiry.id) }}" method="POST" class="status-form">
+                            <select name="status" class="status-select" onchange="this.form.submit()">
+                                <option value="new" {% if inquiry.status == 'new' %}selected{% endif %}>New</option>
+                                <option value="contacted" {% if inquiry.status == 'contacted' %}selected{% endif %}>Contacted</option>
+                                <option value="closed" {% if inquiry.status == 'closed' %}selected{% endif %}>Closed</option>
+                            </select>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="no-data">
+                <i class="fas fa-inbox fa-2x"></i>
+                <p>No inquiries yet.</p>
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Recent Apartments -->
+        <div class="dashboard-section">
+            <div class="section-header">
+                <h2><i class="fas fa-home"></i> Recent Apartments</h2>
+                <a href="{{ url_for('manage_apartments') }}" class="action-btn">
+                    View All <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+            
+            {% if apartments %}
+            <div class="apartments-grid">
+                {% for apartment in apartments %}
+                <div class="apartment-card-small">
+                    <div class="apartment-image-small">
+                        {% if apartment.image_url %}
+                            <img src="{{ url_for('static', filename='images/' + apartment.image_url) }}" alt="{{ apartment.title }}">
+                        {% else %}
+                            <div class="image-placeholder-small">
+                                <i class="fas fa-home"></i>
+                            </div>
+                        {% endif %}
+                        <div class="status-badge-small {% if apartment.is_available %}available{% else %}rented{% endif %}">
+                            {% if apartment.is_available %}Available{% else %}Rented{% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="apartment-details-small">
+                        <h4>{{ apartment.title[:30] }}{% if apartment.title|length > 30 %}...{% endif %}</h4>
+                        <div class="apartment-specs-small">
+                            <span><i class="fas fa-bed"></i> {{ apartment.bedrooms }}</span>
+                            <span><i class="fas fa-bath"></i> {{ apartment.bathrooms }}</span>
+                            <span><i class="fas fa-ruler"></i> {{ apartment.area_sqft }} sqft</span>
+                        </div>
+                        <div class="apartment-price-small">
+                            ${{ apartment.price }}/month
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="no-data">
+                <i class="fas fa-home fa-2x"></i>
+                <p>No apartments listed.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+.dashboard-container {
+    display: grid;
+    grid-template-columns: 250px 1fr;
+    gap: 2rem;
+    margin-top: 2rem;
+}
+
+.dashboard-sidebar {
+    background: white;
+    border-radius: 8px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    height: fit-content;
+}
+
+.dashboard-sidebar h3 {
+    color: #2c3e50;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid #3498db;
+}
+
+.sidebar-nav {
+    list-style: none;
+    margin-bottom: 2rem;
+}
+
+.sidebar-nav li {
+    margin-bottom: 0.5rem;
+}
+
+.sidebar-nav a {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    color: #555;
+    text-decoration: none;
+    border-radius: 4px;
+    transition: all 0.3s;
+}
+
+.sidebar-nav a:hover {
+    background-color: #f8f9fa;
+    color: #3498db;
+}
+
+.sidebar-nav a.active {
+    background-color: #3498db;
+    color: white;
+}
+
+.sidebar-stats {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #eee;
+}
+
+.sidebar-stats .stat-card {
+    margin-bottom: 1rem;
+    padding: 1rem;
+    background: #f8f9fa;
+    border-radius: 6px;
+    text-align: center;
+}
+
+.sidebar-stats .stat-number {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #2c3e50;
+    display: block;
+}
+
+.sidebar-stats .stat-label {
+    font-size: 0.85rem;
+    color: #7f8c8d;
+    display: block;
+}
+
+.dashboard-main {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+.dashboard-section {
+    background: white;
+    border-radius: 8px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #eee;
+}
+
+.inquiries-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.inquiry-card {
+    border: 1px solid #eee;
+    border-radius: 6px;
+    padding: 1rem;
+    transition: box-shadow 0.3s;
+}
+
+.inquiry-card:hover {
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.inquiry-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 0.75rem;
+}
+
+.inquiry-info h4 {
+    margin: 0 0 0.25rem 0;
+    color: #2c3e50;
+}
+
+.inquiry-email, .inquiry-phone {
+    margin: 0;
+    color: #7f8c8d;
+    font-size: 0.9rem;
+}
+
+.inquiry-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.5rem;
+}
+
+.status-badge {
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    text-transform: capitalize;
+}
+
+.status-new {
+    background: #3498db;
+    color: white;
+}
+
+.status-contacted {
+    background: #2ecc71;
+    color: white;
+}
+
+.status-closed {
+    background: #95a5a6;
+    color: white;
+}
+
+.inquiry-date {
+    font-size: 0.8rem;
+    color: #7f8c8d;
+}
+
+.inquiry-body {
+    margin-bottom: 1rem;
+}
+
+.inquiry-message {
+    color: #555;
+    margin: 0 0 0.5rem 0;
+    line-height: 1.5;
+}
+
+.inquiry-apartment {
+    margin: 0;
+    color: #3498db;
+    font-size: 0.9rem;
+}
+
+.inquiry-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.status-form {
+    display: inline-block;
+}
+
+.status-select {
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    border: 1px solid #ddd;
+    background: white;
+    cursor: pointer;
+}
+
+.apartments-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1rem;
+}
+
+.apartment-card-small {
+    border: 1px solid #eee;
+    border-radius: 6px;
+    overflow: hidden;
+    transition: transform 0.3s;
+}
+
+.apartment-card-small:hover {
+    transform: translateY(-2px);
+}
+
+.apartment-image-small {
+    height: 120px;
+    background: #f8f9fa;
+    position: relative;
+}
+
+.apartment-image-small img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.image-placeholder-small {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #bdc3c7;
+    font-size: 2rem;
+}
+
+.status-badge-small {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    padding: 0.2rem 0.4rem;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    font-weight: bold;
+}
+
+.status-badge-small.available {
+    background: #2ecc71;
+    color: white;
+}
+
+.status-badge-small.rented {
+    background: #e74c3c;
+    color: white;
+}
+
+.apartment-details-small {
+    padding: 0.75rem;
+}
+
+.apartment-details-small h4 {
+    margin: 0 0 0.5rem 0;
+    font-size: 0.9rem;
+    color: #2c3e50;
+}
+
+.apartment-specs-small {
+    display: flex;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+    color: #7f8c8d;
+    font-size: 0.8rem;
+}
+
+.apartment-price-small {
+    font-weight: bold;
+    color: #2c3e50;
+    font-size: 0.9rem;
+}
+
+.no-data {
+    text-align: center;
+    padding: 2rem;
+    color: #7f8c8d;
+}
+
+.no-data i {
+    margin-bottom: 1rem;
+    color: #bdc3c7;
+}
+
+.action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    background: #f8f9fa;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    color: #555;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.action-btn:hover {
+    background: #e9ecef;
+    border-color: #3498db;
+    color: #3498db;
+}
+
+.action-btn.small {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.85rem;
+}
+
+.action-btn.danger {
+    background: #e74c3c;
+    color: white;
+    border-color: #c0392b;
+}
+
+.action-btn.danger:hover {
+    background: #c0392b;
+}
+</style>
+{% endblock %}

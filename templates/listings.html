@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Available Apartments - City Apartments{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Available Apartments</h1>
+<p class="page-subtitle">Browse our selection of available apartments</p>
+
+<div class="listings-grid">
+    {% for apartment in apartments %}
+    <div class="apartment-card">
+        <!-- Using a placeholder image since we don't have real images -->
+        <div class="apartment-image">
+            {% if apartment.image_url %}
+                <img src="{{ url_for('static', filename='images/' + apartment.image_url) }}" alt="{{ apartment.title }}">
+            {% else %}
+                <div class="image-placeholder">
+                    <i class="fas fa-home"></i>
+                </div>
+            {% endif %}
+            {% if not apartment.is_available %}
+                <div class="status-badge rented">Rented</div>
+            {% else %}
+                <div class="status-badge available">Available</div>
+            {% endif %}
+        </div>
+        
+        <div class="apartment-details">
+            <h3>{{ apartment.title }}</h3>
+            <div class="apartment-specs">
+                <span><i class="fas fa-bed"></i> {{ apartment.bedrooms }} BR</span>
+                <span><i class="fas fa-bath"></i> {{ apartment.bathrooms }} BA</span>
+                <span><i class="fas fa-ruler-combined"></i> {{ apartment.area_sqft }} sq ft</span>
+            </div>
+            <p class="apartment-description">{{ apartment.description[:100] }}...</p>
+            
+            <div class="apartment-footer">
+                <div class="price">Ksh{{ "{:,}".format(apartment.price) }}/month</div>
+                {% if apartment.is_available %}
+                    <a href="{{ url_for('contact', apartment_id=apartment.id) }}" class="btn btn-small">
+                        <i class="fas fa-envelope"></i> Inquire
+                    </a>
+                {% else %}
+                    <button class="btn btn-small btn-disabled" disabled>Not Available</button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="no-listings">
+        <i class="fas fa-search fa-3x"></i>
+        <h3>No apartments available at the moment</h3>
+        <p>Check back soon for new listings!</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

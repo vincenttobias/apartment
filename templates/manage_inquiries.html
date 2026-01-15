@@ -1,0 +1,264 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Inquiries - Admin{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <div>
+        <h1 class="page-title">Manage Inquiries</h1>
+        <p class="page-subtitle">View and manage all contact form submissions</p>
+    </div>
+    <div class="admin-actions">
+        <a href="{{ url_for('admin_dashboard') }}" class="action-btn">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+</div>
+
+<div class="dashboard-container">
+    <div class="dashboard-sidebar">
+        <h3>Filters</h3>
+        <ul class="sidebar-nav">
+            <li><a href="{{ url_for('manage_inquiries') }}" {% if not request.args.get('status') %}class="active"{% endif %}>
+                All Inquiries
+            </a></li>
+            <li><a href="{{ url_for('manage_inquiries') }}?status=new" {% if request.args.get('status') == 'new' %}class="active"{% endif %}>
+                New
+            </a></li>
+            <li><a href="{{ url_for('manage_inquiries') }}?status=contacted" {% if request.args.get('status') == 'contacted' %}class="active"{% endif %}>
+                Contacted
+            </a></li>
+            <li><a href="{{ url_for('manage_inquiries') }}?status=closed" {% if request.args.get('status') == 'closed' %}class="active"{% endif %}>
+                Closed
+            </a></li>
+        </ul>
+    </div>
+    
+    <div class="dashboard-main">
+        <div class="section-header">
+            <h2><i class="fas fa-inbox"></i> All Inquiries ({{ inquiries|length }})</h2>
+        </div>
+        
+        {% if inquiries %}
+        <div class="inquiries-table-container">
+            <table class="inquiries-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Apartment</th>
+                        <th>Message</th>
+                        <th>Status</th>
+                        <th>Submitted</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for inquiry in inquiries %}
+                    <tr>
+                        <td>{{ inquiry.id }}</td>
+                        <td>{{ inquiry.name }}</td>
+                        <td><a href="mailto:{{ inquiry.email }}">{{ inquiry.email }}</a></td>
+                        <td>{{ inquiry.phone or 'N/A' }}</td>
+                        <td>
+                            {% if inquiry.apartment_title %}
+                                {{ inquiry.apartment_title }}
+                            {% else %}
+                                General Inquiry
+                            {% endif %}
+                        </td>
+                        <td class="message-cell">
+                            <div class="message-preview">{{ inquiry.message[:50] }}...</div>
+                            <div class="message-full" style="display: none;">{{ inquiry.message }}</div>
+                            <button class="btn-text toggle-message" onclick="toggleMessage(this)">Show More</button>
+                        </td>
+                        <td>
+                            <form action="{{ url_for('update_inquiry_status_route', inquiry_id=inquiry.id) }}" method="POST" class="status-form">
+                                <select name="status" class="status-select status-{{ inquiry.status }}" onchange="this.form.submit()">
+                                    <option value="new" {% if inquiry.status == 'new' %}selected{% endif %}>New</option>
+                                    <option value="contacted" {% if inquiry.status == 'contracted' %}selected{% endif %}>Contacted</option>
+                                    <option value="closed" {% if inquiry.status == 'closed' %}selected{% endif %}>Closed</option>
+                                </select>
+                            </form>
+                        </td>
+                        <td>{{ inquiry.submitted_at[:10] }}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <a href="mailto:{{ inquiry.email }}" class="action-btn small" title="Reply">
+                                    <i class="fas fa-reply"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="no-data">
+            <i class="fas fa-inbox fa-3x"></i>
+            <h3>No inquiries found</h3>
+            <p>When users submit contact forms, they'll appear here.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.dashboard-container {
+    display: grid;
+    grid-template-columns: 250px 1fr;
+    gap: 2rem;
+    margin-top: 2rem;
+}
+
+.dashboard-sidebar {
+    background: white;
+    border-radius: 8px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    height: fit-content;
+}
+
+.dashboard-sidebar h3 {
+    color: #2c3e50;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid #3498db;
+}
+
+.sidebar-nav {
+    list-style: none;
+}
+
+.sidebar-nav li {
+    margin-bottom: 0.5rem;
+}
+
+.sidebar-nav a {
+    display: block;
+    padding: 0.75rem 1rem;
+    color: #555;
+    text-decoration: none;
+    border-radius: 4px;
+    transition: all 0.3s;
+}
+
+.sidebar-nav a:hover {
+    background-color: #f8f9fa;
+    color: #3498db;
+}
+
+.sidebar-nav a.active {
+    background-color: #3498db;
+    color: white;
+}
+
+.inquiries-table-container {
+    overflow-x: auto;
+}
+
+.inquiries-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1rem;
+}
+
+.inquiries-table th,
+.inquiries-table td {
+    padding: 1rem;
+    text-align: left;
+    border-bottom: 1px solid #eee;
+}
+
+.inquiries-table th {
+    background-color: #f8f9fa;
+    font-weight: bold;
+    color: #2c3e50;
+}
+
+.inquiries-table tr:hover {
+    background-color: #f8f9fa;
+}
+
+.message-cell {
+    max-width: 200px;
+}
+
+.message-preview {
+    display: block;
+}
+
+.message-full {
+    display: none;
+}
+
+.status-form {
+    display: inline-block;
+}
+
+.status-select {
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    border: 1px solid #ddd;
+    background: white;
+    cursor: pointer;
+}
+
+.status-select.status-new {
+    background: #3498db;
+    color: white;
+}
+
+.status-select.status-contacted {
+    background: #2ecc71;
+    color: white;
+}
+
+.status-select.status-closed {
+    background: #95a5a6;
+    color: white;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.action-btn.small {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.85rem;
+}
+
+.no-data {
+    text-align: center;
+    padding: 3rem;
+    color: #7f8c8d;
+}
+
+.no-data i {
+    margin-bottom: 1rem;
+    color: #bdc3c7;
+}
+</style>
+
+<script>
+function toggleMessage(button) {
+    const row = button.closest('tr');
+    const preview = row.querySelector('.message-preview');
+    const full = row.querySelector('.message-full');
+    
+    if (full.style.display === 'none') {
+        preview.style.display = 'none';
+        full.style.display = 'block';
+        button.textContent = 'Show Less';
+    } else {
+        preview.style.display = 'block';
+        full.style.display = 'none';
+        button.textContent = 'Show More';
+    }
+}
+</script>
+{% endblock %}

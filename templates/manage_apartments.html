@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Apartments - Admin{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <div>
+        <h1 class="page-title">Manage Apartments</h1>
+        <p class="page-subtitle">Apartment listing management</p>
+    </div>
+    <div class="admin-actions">
+        <a href="{{ url_for('admin_dashboard') }}" class="action-btn">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+</div>
+
+<div class="dashboard-container">
+    <div class="dashboard-sidebar">
+        <h3>Navigation</h3>
+        <ul class="sidebar-nav">
+            <li><a href="{{ url_for('admin_dashboard') }}">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+            </a></li>
+            <li><a href="{{ url_for('manage_inquiries') }}">
+                <i class="fas fa-inbox"></i> Inquiries
+            </a></li>
+            <li><a href="{{ url_for('manage_apartments') }}" class="active">
+                <i class="fas fa-home"></i> Apartments
+            </a></li>
+            <li><a href="{{ url_for('manage_users') }}">
+                <i class="fas fa-users"></i> Users
+            </a></li>
+        </ul>
+    </div>
+    
+    <div class="dashboard-main">
+        <div class="section-header">
+            <h2><i class="fas fa-home"></i> All Apartments</h2>
+        </div>
+        
+        {% if apartments %}
+        <div class="apartments-list">
+            {% for apartment in apartments %}
+            <div class="apartment-card">
+                <div class="apartment-image">
+                    {% if apartment.image_url %}
+                        <img src="{{ url_for('static', filename='images/' + apartment.image_url) }}" alt="{{ apartment.title }}">
+                    {% else %}
+                        <div class="image-placeholder">
+                            <i class="fas fa-home"></i>
+                        </div>
+                    {% endif %}
+                    <div class="status-badge {% if apartment.is_available %}available{% else %}rented{% endif %}">
+                        {% if apartment.is_available %}Available{% else %}Rented{% endif %}
+                    </div>
+                </div>
+                
+                <div class="apartment-details">
+                    <h3>{{ apartment.title }}</h3>
+                    <div class="apartment-specs">
+                        <span><i class="fas fa-bed"></i> {{ apartment.bedrooms }} BR</span>
+                        <span><i class="fas fa-bath"></i> {{ apartment.bathrooms }} BA</span>
+                        <span><i class="fas fa-ruler"></i> {{ apartment.area_sqft }} sqft</span>
+                    </div>
+                    <p class="apartment-description">{{ apartment.description[:100] }}...</p>
+                    <div class="apartment-price">
+                        ${{ apartment.price }}/month
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="no-data">
+            <i class="fas fa-home fa-3x"></i>
+            <h3>No apartments found</h3>
+            <p>Add apartments to see them listed here.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.apartments-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.apartment-card {
+    display: flex;
+    gap: 1.5rem;
+    padding: 1.5rem;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.apartment-image {
+    width: 200px;
+    height: 150px;
+    background: #f8f9fa;
+    border-radius: 6px;
+    overflow: hidden;
+    position: relative;
+}
+
+.apartment-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.image-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #bdc3c7;
+    font-size: 3rem;
+}
+
+.status-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+
+.status-badge.available {
+    background: #2ecc71;
+    color: white;
+}
+
+.status-badge.rented {
+    background: #e74c3c;
+    color: white;
+}
+
+.apartment-details {
+    flex: 1;
+}
+
+.apartment-details h3 {
+    margin: 0 0 0.5rem 0;
+    color: #2c3e50;
+}
+
+.apartment-specs {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 0.5rem;
+    color: #7f8c8d;
+    font-size: 0.9rem;
+}
+
+.apartment-description {
+    color: #555;
+    margin: 0.5rem 0;
+    line-height: 1.5;
+}
+
+.apartment-price {
+    font-weight: bold;
+    color: #2c3e50;
+    font-size: 1.1rem;
+}
+</style>
+{% endblock %}

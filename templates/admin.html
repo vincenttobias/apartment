@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - City Apartments{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <div>
+        <h1 class="page-title">Admin Dashboard</h1>
+        <p class="page-subtitle">Welcome back, {{ session.get('username') }}!</p>
+    </div>
+    <div class="admin-actions">
+        <form action="{{ url_for('logout') }}" method="POST">
+            <button type="submit" class="action-btn danger">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="dashboard-container">
+    <div class="dashboard-sidebar">
+        <h3>Navigation</h3>
+        <ul class="sidebar-nav">
+            <li><a href="{{ url_for('admin') }}" class="active">
+                <i class="fas fa-inbox"></i> Inquiries
+            </a></li>
+            <li><a href="{{ url_for('manage_apartments') }}">
+                <i class="fas fa-home"></i> Apartments
+            </a></li>
+            <li><a href="#">
+                <i class="fas fa-chart-bar"></i> Reports
+            </a></li>
+            <li><a href="{{ url_for('index') }}" target="_blank">
+                <i class="fas fa-external-link-alt"></i> View Site
+            </a></li>
+        </ul>
+        
+        <div class="sidebar-stats">
+            <h3>Quick Stats</h3>
+            <div class="stat-card">
+                <div class="stat-number">{{ total_apartments }}</div>
+                <div class="stat-label">Total Apartments</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ available_apartments }}</div>
+                <div class="stat-label">Available</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ new_inquiries }}</div>
+                <div class="stat-label">New Inquiries</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="dashboard-main">
+        <div class="section-header">
+            <h2><i class="fas fa-inbox"></i> Recent Inquiries</h2>
+            <div class="admin-actions">
+                <a href="{{ url_for('contact') }}" class="action-btn" target="_blank">
+                    <i class="fas fa-eye"></i> View Contact Form
+                </a>
+            </div>
+        </div>
+        
+        {% if inquiries %}
+        <div class="inquiries-table-container">
+            <table class="inquiries-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Apartment</th>
+                        <th>Message</th>
+                        <th>Status</th>
+                        <th>Submitted</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for inquiry in inquiries %}
+                    <tr>
+                        <td>{{ inquiry.id }}</td>
+                        <td>{{ inquiry.name }}</td>
+                        <td><a href="mailto:{{ inquiry.email }}">{{ inquiry.email }}</a></td>
+                        <td>{{ inquiry.phone or 'N/A' }}</td>
+                        <td>
+                            {% if inquiry.apartment_title %}
+                                <a href="{{ url_for('listings') }}#apt-{{ inquiry.apartment_id }}">
+                                    {{ inquiry.apartment_title }}
+                                </a>
+                            {% else %}
+                                General Inquiry
+                            {% endif %}
+                        </td>
+                        <td class="message-cell">
+                            <div class="message-preview">{{ inquiry.message[:50] }}...</div>
+                            <div class="message-full" style="display: none;">{{ inquiry.message }}</div>
+                            <button class="btn-text toggle-message" onclick="toggleMessage(this)">Show More</button>
+                        </td>
+                        <td>
+                            <form action="{{ url_for('update_status', inquiry_id=inquiry.id) }}" method="POST" class="status-form">
+                                <select name="status" class="status-select status-{{ inquiry.status }}" onchange="this.form.submit()">
+                                    <option value="new" {% if inquiry.status == 'new' %}selected{% endif %}>New</option>
+                                    <option value="contacted" {% if inquiry.status == 'contacted' %}selected{% endif %}>Contacted</option>
+                                    <option value="closed" {% if inquiry.status == 'closed' %}selected{% endif %}>Closed</option>
+                                </select>
+                            </form>
+                        </td>
+                        <td>{{ inquiry.submitted_at[:16] }}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <a href="mailto:{{ inquiry.email }}?subject=Re:%20Your%20Inquiry%20{{ inquiry.id }}" 
+                                   class="action-btn small" title="Reply">
+                                    <i class="fas fa-reply"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="pagination">
+            <span>Showing {{ inquiries|length }} inquiries</span>
+            <!-- In a real app, you would add pagination here -->
+        </div>
+        {% else %}
+        <div class="no-data">
+            <i class="fas fa-inbox fa-3x"></i>
+            <h3>No inquiries yet</h3>
+            <p>When users submit contact forms, they'll appear here.</p>
+            <a href="{{ url_for('contact') }}" class="btn btn-primary" target="_blank">
+                Test the Contact Form
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid #eee;
+}
+
+.sidebar-stats {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #eee;
+}
+
+.sidebar-stats .stat-card {
+    margin-bottom: 1rem;
+    padding: 1rem;
+    background: #f8f9fa;
+    border-radius: 6px;
+    text-align: center;
+}
+
+.sidebar-stats .stat-number {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #2c3e50;
+}
+
+.sidebar-stats .stat-label {
+    font-size: 0.85rem;
+    color: #7f8c8d;
+}
+
+.status-form {
+    display: inline-block;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.action-btn.small {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.85rem;
+}
+
+.pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid #eee;
+    color: #7f8c8d;
+}
+</style>
+
+<script>
+function toggleMessage(button) {
+    const row = button.closest('tr');
+    const preview = row.querySelector('.message-preview');
+    const full = row.querySelector('.message-full');
+    
+    if (full.style.display === 'none') {
+        preview.style.display = 'none';
+        full.style.display = 'block';
+        button.textContent = 'Show Less';
+    } else {
+        preview.style.display = 'block';
+        full.style.display = 'none';
+        button.textContent = 'Show More';
+    }
+}
+</script>
+{% endblock %}

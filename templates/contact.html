@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Contact Us - City Apartments{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Contact Us</h1>
+<p class="page-subtitle">Interested in one of our apartments? Send us a message!</p>
+
+<div class="contact-container">
+    <div class="contact-form">
+        <form method="POST" action="{{ url_for('contact') }}">
+            <!-- Hidden field to specify which apartment if coming from listings -->
+            {% if selected_apartment %}
+                <input type="hidden" name="apartment_id" value="{{ selected_apartment.id }}">
+                <div class="form-notice">
+                    <i class="fas fa-info-circle"></i>
+                    Inquiring about: <strong>{{ selected_apartment.title }}</strong>
+                </div>
+            {% endif %}
+            
+            <div class="form-group">
+                <label for="name">Full Name *</label>
+                <input type="text" id="name" name="name" required placeholder="Your name">
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="email">Email Address *</label>
+                    <input type="email" id="email" name="email" required placeholder="your.email@example.com">
+                </div>
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input type="tel" id="phone" name="phone" placeholder="(123) 456-7890">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="message">Your Message *</label>
+                <textarea id="message" name="message" rows="5" required placeholder="Tell us about your interest, move-in date, or any questions..."></textarea>
+            </div>
+            
+            <div class="form-submit">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-paper-plane"></i> Send Inquiry
+                </button>
+            </div>
+        </form>
+    </div>
+    
+    <div class="contact-info">
+        <h3>Why Choose Us?</h3>
+        <ul class="benefits">
+            <li><i class="fas fa-check-circle"></i> Quick response time (usually within 24 hours)</li>
+            <li><i class="fas fa-check-circle"></i> Transparent pricing with no hidden fees</li>
+            <li><i class="fas fa-check-circle"></i> Professional property management</li>
+            <li><i class="fas fa-check-circle"></i> Regular maintenance and updates</li>
+        </ul>
+        
+        <div class="contact-methods">
+            <h4>Other Ways to Reach Us</h4>
+            <p><i class="fas fa-phone"></i> (+254) 741848227APART</p>
+            <p><i class="fas fa-envelope"></i> info@omondivincent21.com</p>
+            <p><i class="fas fa-map-marker-alt"></i> 06699 Sunton Street, Kasarani</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

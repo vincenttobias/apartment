@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}My Dashboard - City Apartments{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <h1 class="page-title">Welcome, {{ username }}!</h1>
+        <p class="page-subtitle">Here’s a summary of your inquiries</p>
+    </div>
+
+    {% if inquiries %}
+        <table class="dashboard-table">
+            <thead>
+                <tr>
+                    <th>Apartment</th>
+                    <th>Message</th>
+                    <th>Status</th>
+                    <th>Submitted At</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for inquiry in inquiries %}
+                <tr>
+                    <td>{{ inquiry['apartment_title'] or 'N/A' }}</td>
+                    <td>{{ inquiry['message'] }}</td>
+                    <td>{{ inquiry['status']|capitalize }}</td>
+                    <td>{{ inquiry['submitted_at'] }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p class="no-data">You haven’t submitted any inquiries yet.</p>
+    {% endif %}
+</div>
+
+<style>
+.dashboard-container {
+    max-width: 900px;
+    margin: 2rem auto;
+    padding: 1rem;
+}
+
+.dashboard-header {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.page-title {
+    margin: 0;
+    font-size: 2rem;
+    color: #2c3e50;
+}
+
+.page-subtitle {
+    margin: 0;
+    color: #7f8c8d;
+}
+
+.dashboard-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1rem;
+}
+
+.dashboard-table th, .dashboard-table td {
+    padding: 0.75rem;
+    border: 1px solid #ddd;
+    text-align: left;
+}
+
+.dashboard-table th {
+    background-color: #f4f4f4;
+    color: #2c3e50;
+}
+
+.no-data {
+    text-align: center;
+    color: #7f8c8d;
+    margin-top: 2rem;
+}
+</style>
+{% endblock %}

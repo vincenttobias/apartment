@@ -1,0 +1,335 @@
+{% extends "base.html" %}
+
+{% block title %}Register - City Apartments{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <h1 class="page-title">Create Account</h1>
+        <p class="page-subtitle">Join our apartment management system</p>
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="flash-message flash-{{ category }}">
+                            <i class="fas fa-{% if category == 'error' %}exclamation-circle{% else %}check-circle{% endif %}"></i>
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+        
+        <form method="POST" action="{{ url_for('register') }}" class="auth-form" id="registerForm">
+            <div class="form-group">
+                <label for="username">Username *</label>
+                <input type="text" id="username" name="username" required 
+                       value="{{ username if username else '' }}"
+                       placeholder="Choose a username" autofocus>
+                <small class="form-text">3-20 characters, letters and numbers only</small>
+            </div>
+            
+            <div class="form-group">
+                <label for="email">Email Address *</label>
+                <input type="email" id="email" name="email" required 
+                       value="{{ email if email else '' }}"
+                       placeholder="your.email@example.com">
+                <small class="form-text">We'll never share your email</small>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="password">Password *</label>
+                    <input type="password" id="password" name="password" required 
+                           placeholder="Create a password">
+                    <div class="password-strength">
+                        <div class="strength-bar"></div>
+                        <small class="strength-text">Password strength: <span id="strengthText">None</span></small>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="confirm_password">Confirm Password *</label>
+                    <input type="password" id="confirm_password" name="confirm_password" required 
+                           placeholder="Confirm your password">
+                    <small id="passwordMatch" class="form-text" style="display: none;">
+                        <i class="fas fa-check"></i> Passwords match
+                    </small>
+                </div>
+            </div>
+            
+            <div class="password-requirements">
+                <h4>Password Requirements:</h4>
+                <ul>
+                    <li id="req-length">At least 8 characters</li>
+                    <li id="req-letter">Contains at least one letter</li>
+                    <li id="req-number">Contains at least one number</li>
+                </ul>
+            </div>
+            
+            <div class="form-submit">
+                <button type="submit" class="btn btn-primary btn-block">
+                    <i class="fas fa-user-plus"></i> Create Account
+                </button>
+            </div>
+            
+            <div class="auth-links">
+                <p>Already have an account? <a href="{{ url_for('login') }}">Log in here</a></p>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+.auth-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 80vh;
+    padding: 2rem 0;
+}
+
+.auth-card {
+    background: white;
+    padding: 2.5rem;
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    width: 100%;
+    max-width: 500px;
+}
+
+.auth-form {
+    margin: 2rem 0;
+}
+
+.form-text {
+    display: block;
+    margin-top: 0.25rem;
+    color: #7f8c8d;
+    font-size: 0.85rem;
+}
+
+.password-strength {
+    margin-top: 0.5rem;
+}
+
+.strength-bar {
+    height: 4px;
+    background: #ecf0f1;
+    border-radius: 2px;
+    margin-bottom: 0.25rem;
+    overflow: hidden;
+}
+
+.strength-bar::after {
+    content: '';
+    display: block;
+    height: 100%;
+    width: 0%;
+    background: #e74c3c;
+    transition: width 0.3s, background 0.3s;
+}
+
+.password-requirements {
+    background: #f8f9fa;
+    padding: 1rem;
+    border-radius: 4px;
+    margin: 1rem 0;
+    border-left: 4px solid #3498db;
+}
+
+.password-requirements h4 {
+    margin-bottom: 0.5rem;
+    color: #2c3e50;
+}
+
+.password-requirements ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.password-requirements li {
+    margin-bottom: 0.25rem;
+    padding-left: 1.5rem;
+    position: relative;
+    color: #7f8c8d;
+}
+
+.password-requirements li::before {
+    content: '✗';
+    position: absolute;
+    left: 0;
+    color: #e74c3c;
+}
+
+.password-requirements li.valid {
+    color: #27ae60;
+}
+
+.password-requirements li.valid::before {
+    content: '✓';
+    color: #27ae60;
+}
+
+.auth-links {
+    text-align: center;
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #eee;
+    color: #7f8c8d;
+}
+
+.auth-links a {
+    color: #3498db;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.auth-links a:hover {
+    text-decoration: underline;
+}
+
+.flash-messages {
+    margin-bottom: 1.5rem;
+}
+
+.flash-message {
+    padding: 1rem;
+    border-radius: 4px;
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.flash-success {
+    background-color: #d4edda;
+    color: #155724;
+    border-left: 4px solid #c3e6cb;
+}
+
+.flash-error {
+    background-color: #f8d7da;
+    color: #721c24;
+    border-left: 4px solid #f5c6cb;
+}
+
+.flash-info {
+    background-color: #d1ecf1;
+    color: #0c5460;
+    border-left: 4px solid #bee5eb;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const passwordInput = document.getElementById('password');
+    const confirmInput = document.getElementById('confirm_password');
+    const strengthBar = document.querySelector('.strength-bar');
+    const strengthText = document.getElementById('strengthText');
+    const passwordMatch = document.getElementById('passwordMatch');
+    
+    // Password strength checker
+    passwordInput.addEventListener('input', function() {
+        const password = this.value;
+        let strength = 0;
+        
+        // Check requirements
+        const hasLength = password.length >= 8;
+        const hasLetter = /[a-zA-Z]/.test(password);
+        const hasNumber = /\d/.test(password);
+        
+        // Update requirement indicators
+        document.getElementById('req-length').className = hasLength ? 'valid' : '';
+        document.getElementById('req-letter').className = hasLetter ? 'valid' : '';
+        document.getElementById('req-number').className = hasNumber ? 'valid' : '';
+        
+        // Calculate strength
+        if (hasLength) strength += 1;
+        if (hasLetter) strength += 1;
+        if (hasNumber) strength += 1;
+        
+        // Update strength bar and text
+        const percent = (strength / 3) * 100;
+        strengthBar.style.setProperty('--width', percent + '%');
+        
+        // Update colors and text
+        let color, text;
+        if (strength === 0) {
+            color = '#e74c3c';
+            text = 'Weak';
+        } else if (strength === 1) {
+            color = '#e67e22';
+            text = 'Fair';
+        } else if (strength === 2) {
+            color = '#f1c40f';
+            text = 'Good';
+        } else {
+            color = '#2ecc71';
+            text = 'Strong';
+        }
+        
+        strengthBar.querySelector('::after').style.backgroundColor = color;
+        strengthText.textContent = text;
+        strengthText.style.color = color;
+        
+        // Update the bar using inline style since CSS variables might not work
+        const barAfter = strengthBar;
+        barAfter.style.setProperty('background', `linear-gradient(to right, ${color} ${percent}%, #ecf0f1 ${percent}%)`);
+    });
+    
+    // Password confirmation checker
+    function checkPasswordMatch() {
+        const password = passwordInput.value;
+        const confirm = confirmInput.value;
+        
+        if (confirm.length === 0) {
+            passwordMatch.style.display = 'none';
+            confirmInput.style.borderColor = '#ddd';
+        } else if (password === confirm) {
+            passwordMatch.style.display = 'block';
+            confirmInput.style.borderColor = '#2ecc71';
+        } else {
+            passwordMatch.style.display = 'none';
+            confirmInput.style.borderColor = '#e74c3c';
+        }
+    }
+    
+    passwordInput.addEventListener('input', checkPasswordMatch);
+    confirmInput.addEventListener('input', checkPasswordMatch);
+    
+    // Form validation
+    document.getElementById('registerForm').addEventListener('submit', function(event) {
+        const password = passwordInput.value;
+        const confirm = confirmInput.value;
+        
+        // Check password match
+        if (password !== confirm) {
+            event.preventDefault();
+            alert('Passwords do not match!');
+            return;
+        }
+        
+        // Check password strength
+        if (password.length < 8) {
+            event.preventDefault();
+            alert('Password must be at least 8 characters long!');
+            return;
+        }
+        
+        if (!/[a-zA-Z]/.test(password)) {
+            event.preventDefault();
+            alert('Password must contain at least one letter!');
+            return;
+        }
+        
+        if (!/\d/.test(password)) {
+            event.preventDefault();
+            alert('Password must contain at least one number!');
+            return;
+        }
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Home - City Apartments{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-content">
+        <h1>Find Your Perfect Apartment</h1>
+        <p>Modern living spaces in the heart of the city</p>
+        <a href="{{ url_for('listings') }}" class="btn btn-primary">View Available Listings</a>
+    </div>
+</section>
+
+<section class="features">
+    <div class="feature">
+        <i class="fas fa-home fa-2x"></i>
+        <h3>Quality Homes</h3>
+        <p>Well-maintained apartments with modern amenities</p>
+    </div>
+    <div class="feature">
+        <i class="fas fa-map-marker-alt fa-2x"></i>
+        <h3>Prime Locations</h3>
+        <p>Close to public transport, shopping, and entertainment</p>
+    </div>
+    <div class="feature">
+        <i class="fas fa-headset fa-2x"></i>
+        <h3>Responsive Management</h3>
+        <p>Quick response to maintenance requests and inquiries</p>
+    </div>
+</section>
+
+<section class="quick-stats">
+    <h2>Our Properties</h2>
+    <div class="stats">
+        <div class="stat">
+            <span class="stat-number">15+</span>
+            <span class="stat-label">Apartments</span>
+        </div>
+        <div class="stat">
+            <span class="stat-number">98%</span>
+            <span class="stat-label">Tenant Satisfaction</span>
+        </div>
+        <div class="stat">
+            <span class="stat-number">24h</span>
+            <span class="stat-label">Response Time</span>
+        </div>
+    </div>
+</section>
+{% endblock %}
